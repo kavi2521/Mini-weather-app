@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Weather App</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        h2 {
+            margin-top: 40px;
+        }
+
+        input {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff9800;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e68900;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Mini Weather App</h2>
+
+<input type="text" id="city" placeholder="Enter city">
+<button onclick="getWeather()">Get Weather</button>
+
+<p id="loading" style="display:none;">Loading...</p>
+<p id="result"></p>
+
+<canvas id="tempChart" width="300" height="200"></canvas>
+
+<script>
+let chart;
+
+function getWeather() {
+    let city = document.getElementById("city").value;
+    const apiKey = "a5d9657d35f520706466c043c517f2a0";
+
+    if(city === ""){
+        alert("Please enter city");
+        return;
+    }
+
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("result").innerHTML = "";
+
+    let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("loading").style.display = "none";
+
+        if(data.cod == 200){
+
+            let temp = data.main.temp;
+
+            // 🌤️ icon
+            let icon = data.weather[0].icon;
+            let iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+            // 📊 Show result
+            document.getElementById("result").innerHTML =
+                `Temp: ${temp} °C <br>
+                 Humidity: ${data.main.humidity} % <br>
+                 Weather: ${data.weather[0].description} <br>
+                 <img src="${iconUrl}">`;
+
+            // 📊 Update graph
+            updateChart(temp);
+
+        } else {
+            document.getElementById("result").innerHTML = data.message;
+        }
+    })
+    .catch(() => {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("result").innerHTML = "Error fetching data!";
+    });
+}
+
+function updateChart(temp) {
+    let ctx = document.getElementById('tempChart').getContext('2d');
+
+    if(chart){
+        chart.destroy();
+    }
+
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Current'],
+            datasets: [{
+                label: 'Temperature',
+
+                data: [temp],
+
+                borderColor: '#ffeb3b',
+                backgroundColor: 'rgba(255, 235, 59, 0.3)',
+
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        }
+    });
+}
+</script>
+
+</body>
+</html>
